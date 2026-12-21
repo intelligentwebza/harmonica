@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1ea">
+<title>Piano Man Harmonica Trainer</title>
+<style>
+:root{
+  --bg:#f5f1ea; --card:#fffdf9; --ink:#1f2a33; --muted:#66727c; --line:#e4ddd2;
+  --accent:#2a7f7a; --accent-ink:#fff; --blow:#3567b0; --draw:#c9741f;
+  --good:#2e9d57; --amber:#d99a06; --bad:#d64545; --soft:#efe9df;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 10px;padding-top:max(10px,env(safe-area-inset-top))}
+.hrow{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.brand{font-weight:700;font-size:1.05rem;flex:1;background:none;border:0;text-align:left;padding:6px 0}
+.streak{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:46px;min-height:46px;font-size:1.2rem}
+.pbar{max-width:720px;margin:8px auto 0;height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.pbar>div{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.plabel{max-width:720px;margin:3px auto 0;font-size:.78rem;color:var(--muted)}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.6rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.25rem;margin:.2em 0 .4em}
+.eyebrow{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.lead{font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+.btn{display:block;width:100%;min-height:60px;border-radius:14px;border:2px solid transparent;font-size:1.1rem;font-weight:650;padding:12px 18px;margin:10px 0}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:active{filter:brightness(.92)}
+.btn.secondary{background:var(--card);border-color:var(--line)}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--card);border-color:var(--bad);color:var(--bad)}
+.btn.big{min-height:72px;font-size:1.25rem}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:12px;margin:4px auto;display:block;font-size:.95rem;min-height:44px}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.center{text-align:center}
+/* tab chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:stretch}
+.chip{min-width:64px;padding:8px 6px 6px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:center;transition:transform .15s,background .2s,border-color .2s}
+.chip .h{font-size:1.7rem;font-weight:800;line-height:1.05}
+.chip .d{font-size:.78rem;font-weight:700}
+.chip .n{font-size:.72rem;color:var(--muted)}
+.chip.B .h,.chip.B .d{color:var(--blow)}
+.chip.D .h,.chip.D .d{color:var(--draw)}
+.chip.cur{border-color:var(--accent);transform:scale(1.08);box-shadow:0 2px 10px rgba(42,127,122,.25)}
+.chip.ok{background:#e3f4e9;border-color:var(--good)}
+.chip.err{background:#fbe5e5;border-color:var(--bad)}
+.chip.lit{background:#e2f0ef;border-color:var(--accent);transform:scale(1.08)}
+.chips.big .chip{min-width:96px}
+.chips.big .chip .h{font-size:2.6rem}
+.sep{width:14px}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.legend b.B{color:var(--blow)} .legend b.D{color:var(--draw)}
+/* feedback */
+.fb{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;text-align:center}
+.target{font-size:.85rem;color:var(--muted)}
+.target b{display:block;font-size:2.2rem;line-height:1.15;color:var(--ink)}
+.status{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px auto;width:150px;height:150px;border-radius:50%;background:var(--soft);transition:background .2s;position:relative}
+.status .ic{font-size:4rem;line-height:1;font-weight:800}
+.status .tx{font-size:.85rem;font-weight:650;margin-top:4px;padding:0 10px}
+.status.good{background:#e3f4e9;color:var(--good)}
+.status.success{background:var(--good);color:#fff}
+.status.amber{background:#fbf0cf;color:#8a6200}
+.status.bad{background:#fbe5e5;color:var(--bad)}
+.status svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.playing{font-size:1rem;margin:6px 0 12px}
+.playing b{font-size:1.25rem}
+.meter{position:relative;height:30px;background:linear-gradient(90deg,#f6dede 0%,#fbf0cf 30%,#dff1e5 42%,#dff1e5 58%,#fbf0cf 70%,#f6dede 100%);border-radius:10px;margin:6px 0 2px}
+.meter .needle{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);left:50%;transition:left .08s;opacity:.25}
+.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(0,0,0,.25)}
+.mlabels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:12px;font-size:.8rem;color:var(--muted);text-align:left}
+.bar{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--accent);transition:width .08s}
+.bar.cl>div{background:var(--good)}
+.tip{min-height:3em;margin-top:12px;font-size:1rem;color:var(--ink);background:#f1efe9;border-radius:12px;padding:10px 12px;text-align:left}
+.tip:empty{display:none}
+.dots{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}
+.dots span{width:22px;height:22px;border-radius:50%;background:var(--soft);border:2px solid var(--line)}
+.dots span.on{background:var(--good);border-color:var(--good)}
+.stagebadge{display:inline-block;background:#e2f0ef;color:var(--accent);font-weight:700;font-size:.85rem;border-radius:999px;padding:4px 12px;margin-bottom:6px}
+/* course map */
+.group{margin:22px 0 6px;font-weight:700;font-size:1rem}
+.steprow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:58px}
+.steprow .si{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--soft);color:var(--muted)}
+.steprow.done .si{background:var(--good);color:#fff}
+.steprow.skip .si{background:#ece3d2;color:#8a6200}
+.steprow.cur{border:2px solid var(--accent)}
+.steprow.cur .si{background:var(--accent);color:#fff}
+.steprow.locked{opacity:.6}
+.steprow .st{flex:1}
+/* diagram */
+.diagram{width:100%;height:auto;display:block;margin:8px 0}
+/* play-along */
+canvas{width:100%;display:block;background:#fbf9f5;border:1px solid var(--line);border-radius:14px;touch-action:pan-y}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg button{flex:1 1 40%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:.95rem}
+.seg button.on{border-color:var(--accent);background:#e2f0ef;color:var(--accent)}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-height:52px}
+.toggle input{width:28px;height:28px;accent-color:var(--accent)}
+.big-number{font-size:3rem;font-weight:800;color:var(--accent);line-height:1}
+.banner{background:#fbf0cf;border-radius:12px;padding:10px 14px;font-size:.92rem;margin:10px 0}
+.modal{position:fixed;inset:0;background:rgba(20,25,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.modal .card{max-width:520px;width:100%;margin:0 0 env(safe-area-inset-bottom)}
+@media(min-width:600px){.modal{align-items:center}}
+pre.tab{background:var(--soft);border-radius:12px;padding:12px;overflow-x:auto;font-size:1rem;line-height:1.6;white-space:pre}
+.celebrate{font-size:4.5rem;text-align:center;margin:10px 0 0}
+.pulse{animation:pulse .6s ease}
+@keyframes pulse{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <button class="brand" id="homeBtn" aria-label="Course home">🎵 Piano Man Harp</button>
+    <span class="streak" id="streak">🔥 0 days</span>
+    <button class="iconbtn" id="setBtn" aria-label="Settings">⚙︎</button>
+  </div>
+  <div class="pbar" aria-hidden="true"><div id="pfill" style="width:0"></div></div>
+  <div class="plabel" id="plabel">Course progress 0%</div>
+</header>
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   MUSIC DATA — C diatonic harmonica, first position, no bends needed
+   ===================================================================== */
+const BLOW = [60,64,67,72,76,79,84,88,91,96];   // holes 1..10 blow (C4 = 60)
+const DRAW = [62,67,71,74,77,81,83,86,89,93];   // holes 1..10 draw
+const NOTE_NAMES = ['C','C#','D','E♭','E','F','F#','G','A♭','A','B♭','B'];
+const midiName = m => NOTE_NAMES[((m%12)+12)%12] + (Math.floor(m/12)-1);
+const mtof = m => 440*Math.pow(2,(m-69)/12);
+function N(key){
+  const hole = parseInt(key,10), dir = key.slice(-1);
+  const midi = (dir==='B'?BLOW:DRAW)[hole-1];
+  return {key, hole, dir, midi, label: hole+' '+(dir==='B'?'Blow':'Draw'), tab:(dir==='B'?'':'-')+hole, name:midiName(midi)};
+}
+const MIDI_POS = {};
+for(let h=1;h<=10;h++){ for(const d of ['B','D']){ const m=(d==='B'?BLOW:DRAW)[h-1]; (MIDI_POS[m]=MIDI_POS[m]||[]).push({hole:h,dir:d}); } }
+const posLabel = m => MIDI_POS[m] ? MIDI_POS[m].map(p=>p.hole+' '+(p.dir==='B'?'Blow':'Draw')).join(' / ') : 'not a plain harmonica note';
+
+const BPM = 180;   // quarter-note beats per minute at 100% (song is a waltz, 3 beats per bar)
+// [key, beats]  'R' = rest. Rhythms are approximate, arranged for learning.
+const P1 = [['6B',3],['5D',1],['6B',1],['5D',1],['5B',1],['5D',1],['5B',1],['4B',3]];
+const P2 = [['4B',2],['4D',1],['5B',3],['4D',6]];
+const P3 = [['5B',1],['5D',1],['6B',1],['5D',1],['6B',1],['5D',1],['5B',1],['5D',1],['5B',1],['4B',3]];
+const P4 = [['4B',1],['5D',2],['5B',1],['4D',2],['4B',6]];
+const R3 = [['R',3]];
+const INTRO = [...P1,...R3,...P2,...R3,...P3,...R3,...P4];
+const INTERLUDE = [...P1,...R3,...P2];
+const OUTRO = [...P1,...R3,...P2,...R3,...P3,...R3,...P4.slice(0,-1),['4B',9]];
+const ALL_PARTS = [...INTRO,['R',9],...INTERLUDE,['R',9],...OUTRO];
+const PIECES = {
+  intro:{name:'Intro', seq:INTRO},
+  inter:{name:'Interlude', seq:INTERLUDE},
+  outro:{name:'Outro', seq:OUTRO},
+  all:{name:'All parts', seq:ALL_PARTS}
+};
+/* Beginner practice songs (C harp, first position, holes 4-6, no bends). 4/4 time. */
+const SONGS = [
+ {id:'s_mary', title:'Mary Had a Little Lamb', bpm:100, meter:4, seq:[
+   ['5B',1],['4D',1],['4B',1],['4D',1],['5B',1],['5B',1],['5B',2],['4D',1],['4D',1],['4D',2],['5B',1],['6B',1],['6B',2],['R',1],
+   ['5B',1],['4D',1],['4B',1],['4D',1],['5B',1],['5B',1],['5B',1],['5B',1],['4D',1],['4D',1],['5B',1],['4D',1],['4B',4]],
+  text:'The easiest tune there is: only 4 Blow, 4 Draw, 5 Blow and 6 Blow. Perfect for getting used to switching between blowing and drawing on neighbouring holes. When the same note repeats, give each one its own little puff (think "ta ta ta").'},
+ {id:'s_twinkle', title:'Twinkle Twinkle Little Star', bpm:90, meter:4, seq:[
+   ['4B',1],['4B',1],['6B',1],['6B',1],['6D',1],['6D',1],['6B',2],['5D',1],['5D',1],['5B',1],['5B',1],['4D',1],['4D',1],['4B',2],['R',1],
+   ['6B',1],['6B',1],['5D',1],['5D',1],['5B',1],['5B',1],['4D',2],['6B',1],['6B',1],['5D',1],['5D',1],['5B',1],['5B',1],['4D',2],['R',1],
+   ['4B',1],['4B',1],['6B',1],['6B',1],['6D',1],['6D',1],['6B',2],['5D',1],['5D',1],['5B',1],['5B',1],['4D',1],['4D',1],['4B',2]],
+  text:'This one uses one new note: 6 Draw (the note A), right next to 6 Blow. It walks step by step back down from hole 6 to hole 4, which is great practice for the Piano Man phrases.'},
+ {id:'s_ode', title:'Ode to Joy', bpm:100, meter:4, seq:[
+   ['5B',1],['5B',1],['5D',1],['6B',1],['6B',1],['5D',1],['5B',1],['4D',1],['4B',1],['4B',1],['4D',1],['5B',1],['5B',1.5],['4D',.5],['4D',2],['R',1],
+   ['5B',1],['5B',1],['5D',1],['6B',1],['6B',1],['5D',1],['5B',1],['4D',1],['4B',1],['4B',1],['4D',1],['5B',1],['4D',1.5],['4B',.5],['4B',2]],
+  text:'Beethoven\'s famous melody, played on exactly the same five notes as Piano Man. It climbs up from 5 Blow to 6 Blow and back down step by step.'},
+ {id:'s_saints', title:'When the Saints Go Marching In', bpm:110, meter:4, seq:[
+   ['4B',1],['5B',1],['5D',1],['6B',4],['R',1],['4B',1],['5B',1],['5D',1],['6B',4],['R',1],
+   ['4B',1],['5B',1],['5D',1],['6B',2],['5B',2],['4B',2],['5B',2],['4D',4],['R',1],
+   ['5B',1],['5B',1],['4D',1],['4B',3],['4B',1],['5B',2],['6B',1],['6B',1],['5D',4],['R',1],
+   ['5B',1],['5D',1],['6B',2],['5B',2],['4B',2],['4D',2],['4B',4]],
+  text:'A jazzy classic. The "4  5  -5  6" pickup goes up the harmonica with blow, blow, draw, blow. Hold the long 6 Blow notes and enjoy them.'},
+ {id:'s_jingle', title:'Jingle Bells', bpm:120, meter:4, seq:[
+   ['5B',1],['5B',1],['5B',2],['5B',1],['5B',1],['5B',2],['5B',1],['6B',1],['4B',1.5],['4D',.5],['5B',4],
+   ['5D',1],['5D',1],['5D',1.5],['5D',.5],['5D',1],['5B',1],['5B',1],['5B',.5],['5B',.5],['5B',1],['4D',1],['4D',1],['5B',1],['4D',2],['6B',2],
+   ['5B',1],['5B',1],['5B',2],['5B',1],['5B',1],['5B',2],['5B',1],['6B',1],['4B',1.5],['4D',.5],['5B',4],
+   ['5D',1],['5D',1],['5D',1],['5D',1],['5D',1],['5B',1],['5B',1],['5B',.5],['5B',.5],['6B',1],['6B',1],['5D',1],['4D',1],['4B',4]],
+  text:'Lots of repeated 5 Blow notes. Give each one its own gentle puff of air, like saying "ta" or "ha", without taking the harmonica away from your lips.'},
+ {id:'s_letitbe', title:'Let It Be', bpm:76, meter:4, seq:[
+   // verse, first half
+   ['6B',.5],['6B',.5],['6B',.5],['6B',1],['6D',.5],['5B',1],['6B',.5],['6B',.5],['7B',1],['8D',2],['R',.5],
+   ['8B',.5],['8B',.5],['8B',1],['8D',.5],['8D',1],['7B',.5],['7B',2],['R',.5],
+   ['8B',.5],['8B',.5],['9D',1],['8B',.5],['8B',1],['8D',1.5],['R',.5],
+   ['8B',.5],['8D',.5],['8D',1],['7B',2],['R',1],
+   // verse, second half
+   ['6B',.5],['6B',.5],['6B',1],['6D',.5],['7B',1],['6B',.5],['6B',2],['R',.5],
+   ['7B',.5],['8D',.5],['8D',.5],['8B',.5],['8B',.5],['8D',.5],['8D',.5],['7B',.5],['7B',2],['R',.5],
+   ['8B',.5],['8B',.5],['9D',1],['8B',.5],['8B',1],['8D',1.5],['R',.5],
+   ['8B',.5],['8D',.5],['8D',1],['7B',2],['R',1],
+   // chorus
+   ['8B',1],['8D',1],['7B',2],['8B',1],['9B',1],['10D',2],['10D',1],['9B',1],['R',1],
+   ['9B',1],['9B',1],['8B',1],['8B',1],['8D',1],['7B',2],['R',1],
+   ['8B',.5],['8B',.5],['9D',1],['8B',.5],['8B',1],['8D',1.5],['R',.5],
+   ['8B',.5],['8D',.5],['8D',1],['7B',3]],
+  text:'A stretch goal. To play it with no bends it has to sit higher up the harmonica, on holes 5 to 10, so you will meet some new notes. Watch out at hole 7: the pattern flips there, and 7 Blow (C) is higher than 7 Draw. Higher holes need even less air, so keep it soft. This is a simplified verse and chorus of the melody.'}
+];
+SONGS.forEach(s=>{ Object.assign(s, {type:'seq', stages:true, need:1, g:0}); PIECES[s.id] = {name:s.title, seq:s.seq, bpm:s.bpm, meter:s.meter, song:true}; });
+const notesOf = seq => seq.filter(x=>x[0]!=='R').map(([k,b])=>Object.assign(N(k),{beats:b}));
+
+/* =====================================================================
+   COURSE
+   ===================================================================== */
+const GROUPS = ['Meet the harmonica','Breathing & a clean note','The five notes','Short patterns','Intro phrases','Full intro & other parts','Play-along'];
+const STEPS = [
+ {id:'meet', g:1, type:'meet', title:'Meet the harmonica'},
+ {id:'breath', g:2, type:'breath', note:'4B', title:'Breathing & one clean note', need:3,
+  text:'Breathe gently from your belly, not your cheeks. A harmonica needs far less air than you would think. To sound just one hole, pucker your lips as if sipping through a straw, and let the harmonica sit a little deeper in your mouth so the soft, wet inside of your lips makes the seal. We will start with hole 4, breathing out (4 Blow). Hold it steady for one second, three times.'},
+ {id:'n4B', g:3, type:'note', note:'4B', title:'4 Blow · the note C', need:3,
+  text:'This is the home note of the song. Everything in Piano Man comes back to it. Breathe out gently through hole 4 only. In tab it is written as just "4".'},
+ {id:'n4D', g:3, type:'note', note:'4D', title:'4 Draw · the note D', need:3,
+  text:'Same hole, but now breathe in. Drawing feels like a slow, relaxed sip of air. Keep your throat open and do not suck hard. In tab, a minus sign means draw: "-4".'},
+ {id:'n5B', g:3, type:'note', note:'5B', title:'5 Blow · the note E', need:3,
+  text:'Slide one hole to the right (towards the higher notes) and breathe out. Move the harmonica, not your head: your lips stay in the same place.'},
+ {id:'n5D', g:3, type:'note', note:'5D', title:'5 Draw · the note F', need:3,
+  text:'Still on hole 5, breathe in. This note is used a lot in the intro, flickering back and forth with 5 Blow and 6 Blow.'},
+ {id:'n6B', g:3, type:'note', note:'6B', title:'6 Blow · the note G', need:3,
+  text:'One more hole to the right, breathing out. This is the first note of the intro, so it is worth getting it sweet and clean. That is all five notes the song needs: holes 4, 5 and 6, no bends.'},
+ {id:'pA', g:4, type:'seq', title:'Pattern: 6  -5  6', need:3, seq:[['6B',1],['5D',1],['6B',2]],
+  text:'Blow 6, draw 5, blow 6. You are rocking between two neighbouring holes and switching breath direction. Keep the movement small and the air gentle. This little turn appears in phrases 1 and 3.'},
+ {id:'pB', g:4, type:'seq', title:'Pattern: 5  -5  5  4', need:3, seq:[['5B',1],['5D',1],['5B',1],['4B',2]],
+  text:'Blow 5, draw 5, blow 5, then step down to blow 4. This is how phrases 1 and 3 land back home on C.'},
+ {id:'pC', g:4, type:'seq', title:'Pattern: 4  -4  5  -4', need:3, seq:[['4B',1],['4D',1],['5B',1],['4D',2]],
+  text:'Blow 4, draw 4, blow 5, draw 4. A gentle up-and-back that forms phrase 2.'},
+ {id:'pD', g:4, type:'seq', title:'Pattern: 4  -5  5  -4  4', need:3, seq:[['4B',1],['5D',1],['5B',1],['4D',1],['4B',2]],
+  text:'Blow 4, then jump to draw 5, walk down 5 Blow, 4 Draw and home to 4 Blow. The jump skips over 5 Blow, so aim for it.'},
+ {id:'ph1', g:5, type:'seq', stages:true, title:'Intro phrase 1', need:2, seq:P1,
+  text:'The opening of the harmonica theme: a long 6 Blow, a flicker between holes 5 and 6, and a settle onto 4 Blow. First play it slowly, holding every note. Then at normal speed.'},
+ {id:'ph2', g:5, type:'seq', stages:true, title:'Intro phrase 2', need:2, seq:P2,
+  text:'The answer to phrase 1: short and calm, ending on a long 4 Draw. Remember to start this phrase with a fresh 4 Blow.'},
+ {id:'ph3', g:5, type:'seq', stages:true, title:'Intro phrase 3', need:2, seq:P3,
+  text:'Like phrase 1, but it climbs up into the flicker from 5 Blow instead of starting on a long note. Ten notes: take it slowly at first.'},
+ {id:'ph4', g:5, type:'seq', stages:true, title:'Intro phrase 4', need:2, seq:P4,
+  text:'The closing phrase that brings the theme home to a long 4 Blow. Enjoy that last note.'},
+ {id:'intro', g:6, type:'seq', stages:true, title:'The whole intro', need:1, seq:INTRO,
+  text:'All four phrases in a row. Take a relaxed breath between phrases. Harmonica is handy here: blowing and drawing alternate, so you rarely run out of air.'},
+ {id:'inter', g:6, type:'seq', stages:true, title:'Between-verse interlude', need:1, seq:INTERLUDE,
+  text:'Between the verses the harmonica comes back with the first half of the theme: phrases 1 and 2. You already know it!'},
+ {id:'outro', g:6, type:'seq', stages:true, title:'The outro', need:1, seq:OUTRO,
+  text:'The song ends with the harmonica playing the whole theme once more, finishing on an extra-long 4 Blow. Let it ring.'},
+ {id:'play', g:7, type:'play', title:'Play along with the whole piece'}
+];
+
+/* =====================================================================
+   STATE (localStorage)
+   ===================================================================== */
+const STORE = 'pianoManHarp.v1';
+const S = Object.assign({done:{}, skipped:{}, streak:0, lastDay:null, threshold:null, mode:null, tempo:50, best:{}}, (()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return {}}})());
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+const dayStr = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function markPracticed(){
+  const today = dayStr(new Date());
+  if(S.lastDay === today) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  S.streak = (S.lastDay === dayStr(y)) ? S.streak+1 : 1;
+  S.lastDay = today; save(); updateHeader();
+}
+function currentStreak(){
+  if(!S.lastDay) return 0;
+  const today = dayStr(new Date()); const y = new Date(); y.setDate(y.getDate()-1);
+  return (S.lastDay===today || S.lastDay===dayStr(y)) ? S.streak : 0;
+}
+const isPassed = id => !!(S.done[id] || S.skipped[id]);
+function firstOpenIndex(){ const i = STEPS.findIndex(s=>!isPassed(s.id)); return i<0 ? STEPS.length-1 : i; }
+const isUnlocked = i => i <= firstOpenIndex() || isPassed(STEPS[i].id);
+function updateHeader(){
+  const n = STEPS.filter(s=>S.done[s.id]).length;
+  const pct = Math.round(100*n/STEPS.length);
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('plabel').textContent = 'Course progress '+pct+'%  ·  '+n+' of '+STEPS.length+' steps';
+  const st = currentStreak();
+  document.getElementById('streak').textContent = '🔥 '+st+(st===1?' day':' days');
+}
+
+/* =====================================================================
+   AUDIO: synth harmonica tone
+   ===================================================================== */
+let ctx = null;
+function getCtx(){
+  if(!ctx){ ctx = new (window.AudioContext||window.webkitAudioContext)(); }
+  if(ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+let noiseBuf = null;
+let liveNodes = [], timers = [];
+function stopAll(){
+  liveNodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); liveNodes = [];
+  timers.forEach(clearTimeout); timers = [];
+  if(window.Mic) Mic.muteUntil = 0;
+}
+function tone(midi, t0, dur, vol=0.22){
+  const c = getCtx(), f = mtof(midi);
+  const out = c.createGain(); out.gain.value = 0;
+  const lp = c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = Math.min(5200, f*4.2); lp.Q.value = 0.9;
+  const bp = c.createBiquadFilter(); bp.type='peaking'; bp.frequency.value = f*2; bp.gain.value = 5; bp.Q.value = 1.2;
+  lp.connect(bp); bp.connect(out); out.connect(c.destination);
+  const o1 = c.createOscillator(); o1.type='sawtooth'; o1.frequency.value=f;
+  const o2 = c.createOscillator(); o2.type='square'; o2.frequency.value=f; o2.detune.value=6;
+  const g1 = c.createGain(); g1.gain.value=.55; const g2 = c.createGain(); g2.gain.value=.25;
+  o1.connect(g1).connect(lp); o2.connect(g2).connect(lp);
+  // gentle vibrato that fades in
+  const lfo = c.createOscillator(); lfo.frequency.value = 5.2;
+  const lfoG = c.createGain(); lfoG.gain.setValueAtTime(0,t0); lfoG.gain.linearRampToValueAtTime(f*0.004, t0+Math.min(.5,dur));
+  lfo.connect(lfoG); lfoG.connect(o1.frequency); lfoG.connect(o2.frequency);
+  // breath noise
+  if(!noiseBuf){ noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const nz = c.createBufferSource(); nz.buffer = noiseBuf; nz.loop = true;
+  const nf = c.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=f*2.5; nf.Q.value=2;
+  const ng = c.createGain(); ng.gain.value = 0.05; nz.connect(nf).connect(ng).connect(out);
+  const a = 0.035, r = Math.min(0.09, dur*0.3);
+  out.gain.setValueAtTime(0, t0);
+  out.gain.linearRampToValueAtTime(vol, t0+a);
+  out.gain.linearRampToValueAtTime(vol*0.82, t0+a+0.12);
+  out.gain.setValueAtTime(vol*0.82, Math.max(t0+a+0.12, t0+dur-r));
+  out.gain.linearRampToValueAtTime(0, t0+dur);
+  const end = t0+dur+0.05;
+  [o1,o2,lfo,nz].forEach(n=>{ n.start(t0); n.stop(end); liveNodes.push(n); });
+}
+function click(t, accent){
+  const c = getCtx();
+  const o = c.createOscillator(); o.type='square'; o.frequency.value = accent? 1900 : 1300;
+  const g = c.createGain(); g.gain.setValueAtTime(accent?0.12:0.07, t); g.gain.exponentialRampToValueAtTime(0.0005, t+0.035);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.05); liveNodes.push(o);
+}
+const beatSec = (pct, bpm) => 60/((bpm||BPM)*pct/100);
+/** Play a [key,beats] sequence. onNote(i) is called as note i starts (-1 at end). */
+function playSeq(seq, pct, onNote, bpm){
+  stopAll();
+  const c = getCtx(), b = beatSec(pct, bpm);
+  const start = c.currentTime + 0.12; let t = start, idx = 0;
+  seq.forEach(([k,beats])=>{
+    const d = beats*b;
+    if(k !== 'R'){
+      tone(N(k).midi, t, Math.max(0.12, d*0.92));
+      const i = idx++; const ms = (t-c.currentTime)*1000;
+      if(onNote) timers.push(setTimeout(()=>onNote(i), ms));
+    }
+    t += d;
+  });
+  const total = (t-c.currentTime)*1000;
+  if(window.Mic) Mic.muteUntil = performance.now() + total + 300;   // don't grade the app's own sound
+  if(onNote) timers.push(setTimeout(()=>onNote(-1), total));
+  return total;
+}
+
+/* =====================================================================
+   MICROPHONE + YIN PITCH DETECTION
+   ===================================================================== */
+const Mic = window.Mic = {ok:false, stream:null, analyser:null, buf:null, sr:48000, muteUntil:0, thrOverride:null, hist:[]};
+async function startMic(){
+  if(Mic.ok) { getCtx(); return true; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+  const c = getCtx();
+  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  const src = c.createMediaStreamSource(stream);
+  const an = c.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0;
+  src.connect(an);
+  Object.assign(Mic, {ok:true, stream, analyser:an, buf:new Float32Array(an.fftSize), sr:c.sampleRate, d:new Float32Array(Math.ceil(c.sampleRate/150)+2)});
+  if(c.state==='suspended') await c.resume();
+  return true;
+}
+/** YIN (de Cheveigné & Kawahara 2002). Returns {freq, ap} where ap = aperiodicity (0 clean … 1 noise). */
+function yin(buf, sr){
+  const minTau = Math.max(2, Math.floor(sr/2400));      // up to ~2.4 kHz
+  const maxTau = Math.min(Math.floor(sr/150), (buf.length>>1)); // down to 150 Hz
+  const W = buf.length - maxTau, d = Mic.d;
+  d[0] = 1; let running = 0;
+  for(let tau=1; tau<=maxTau; tau++){
+    let s = 0;
+    for(let i=0;i<W;i++){ const x = buf[i]-buf[i+tau]; s += x*x; }
+    running += s;
+    d[tau] = running>0 ? s*tau/running : 1;
+  }
+  let tau = -1;
+  for(let t=minTau; t<=maxTau; t++){
+    if(d[t] < 0.15){ while(t+1<=maxTau && d[t+1] < d[t]) t++; tau = t; break; }
+  }
+  if(tau < 0){ let best = 1e9; for(let t=minTau;t<=maxTau;t++){ if(d[t]<best){best=d[t]; tau=t;} } }
+  const ap = d[tau];
+  let bt = tau;
+  if(tau>minTau && tau<maxTau){
+    const a = d[tau-1], b = d[tau], c2 = d[tau+1], den = a - 2*b + c2;
+    if(den !== 0) bt = tau + 0.5*(a - c2)/den;
+  }
+  return {freq: sr/bt, ap};
+}
+function readPitch(){
+  const buf = Mic.buf; Mic.analyser.getFloatTimeDomainData(buf);
+  let sum = 0; for(let i=0;i<buf.length;i++) sum += buf[i]*buf[i];
+  const rms = Math.sqrt(sum/buf.length);
+  const thr = Mic.thrOverride || S.threshold || 0.01;
+  const r = {rms, thr, level:Math.min(1, rms/(thr*10)), silent:true, clarity:0, midiS:null};
+  if(performance.now() < Mic.muteUntil){ r.muted = true; Mic.hist.length = 0; return r; }
+  if(rms < thr){ Mic.hist.length = 0; return r; }
+  r.silent = false;
+  const y = yin(buf, Mic.sr);
+  r.clarity = Math.max(0, Math.min(1, 1 - y.ap));
+  if(y.freq > 140 && y.freq < 2500 && r.clarity > 0.5){
+    const mf = 69 + 12*Math.log2(y.freq/440);
+    Mic.hist.push(mf); if(Mic.hist.length > 5) Mic.hist.shift();
+    const sorted = Mic.hist.slice().sort((a,b)=>a-b);
+    r.midiS = sorted[sorted.length>>1]; r.freq = y.freq;
+  } else { Mic.hist.length = 0; }
+  return r;
+}
+let frameHandler = null;
+(function loop(){
+  if(frameHandler && Mic.ok){ try{ frameHandler(readPitch(), performance.now()); }catch(e){ console.error(e); } }
+  requestAnimationFrame(loop);
+})();
+
+/** Judge one analysis frame against a target MIDI note. */
+function judge(r, T){
+  if(r.muted) return {state:'muted'};
+  if(r.silent) return {state: r.rms > r.thr*0.45 ? 'soft' : 'silent'};
+  if(r.midiS == null) return {state:'unclean', reason:'noisy'};
+  const m = r.midiS, n = Math.round(m);
+  // Nothing on a C harmonica sounds below C4: a "pitch" down there is two holes beating together
+  if(m < 59.5) return {state:'unclean', reason:'two'};
+  const j = {n, cents:Math.round((m-n)*100), toT: T==null?null:Math.round((m-T)*100)};
+  if(T == null){ j.state = r.clarity < 0.82 ? 'unclean' : 'good'; return j; }
+  if(n === T){
+    if(r.clarity < 0.8){ j.state='unclean'; j.reason='two'; }
+    else if(Math.abs(j.cents) > 40){ j.state='close'; j.reason='pitch'; }
+    else j.state='good';
+  } else if(Math.abs(m-T) < 0.75){ j.state='close'; j.reason='pitch'; }
+  else j.state='wrong';
+  return j;
+}
+
+/** Tracks holds, wrong notes and re-articulation across frames. */
+function makeTracker(o){
+  let last=0, goodMs=0, goodStart=0, lastGood=0, wrongN=null, wrongMs=0, wrongFired=false,
+      needRelease=false, relMs=0, peak=0, amberMs=0, softMs=0, amberReason=null;
+  return {
+    requireRelease(){ needRelease = true; relMs = 0; goodMs = 0; },
+    reset(){ goodMs=0; wrongMs=0; wrongN=null; wrongFired=false; amberMs=0; softMs=0; },
+    frame(r, now){
+      const dt = last ? Math.min(100, now-last) : 16; last = now;
+      const T = o.target(); const j = judge(r, T);
+      if(j.state === 'muted'){ goodMs = 0; o.tick(j, r, 0); return; }
+      if(needRelease){
+        // a gap, a different note, or a clear dip in volume (a tongued "ta ta") all count as letting go
+        const dip = peak > 0 && r.rms < peak*0.55;
+        if(j.state==='silent' || j.state==='soft' || dip || (j.n!=null && j.n!==T)) { relMs += dt; if(relMs > (dip?20:90)){ needRelease = false; peak = 0; } }
+        else relMs = 0;
+        j.waiting = needRelease; o.tick(j, r, 0); return;
+      }
+      // hold
+      if(j.state === 'good'){ if(goodMs===0){ goodStart = now; peak = 0; } goodMs += dt; lastGood = now; peak = Math.max(peak, r.rms); }
+      else if(now - lastGood > 110) goodMs = 0;
+      // wrong notes
+      if(j.state === 'wrong'){
+        if(j.n === wrongN) wrongMs += dt; else { wrongN = j.n; wrongMs = dt; wrongFired = false; }
+        if(!wrongFired && wrongMs >= 350 && j.n !== (o.ignore ? o.ignore() : null)){ wrongFired = true; o.wrong(j.n, T); }
+      } else if(j.state === 'silent'){ wrongN = null; wrongMs = 0; wrongFired = false; }
+      j.wrongShown = j.state==='wrong' && wrongMs > 200 && j.n !== (o.ignore ? o.ignore() : null);
+      // struggles → tips
+      if(j.state==='unclean' || j.state==='close'){ amberMs += dt; amberReason = j.reason; if(amberMs > 1600){ amberMs = 0; o.struggle && o.struggle(amberReason, j); } }
+      if(j.state==='soft'){ softMs += dt; if(softMs > 1800){ softMs = 0; o.struggle && o.struggle('soft', j); } }
+      const hold = o.hold();
+      o.tick(j, r, Math.min(1, goodMs/hold));
+      if(goodMs >= hold){ goodMs = 0; amberMs = 0; o.success(goodStart, now); }
+    }
+  };
+}
+
+/* =====================================================================
+   UI HELPERS
+   ===================================================================== */
+const app = document.getElementById('app');
+const $ = id => document.getElementById(id);
+function on(id, fn){ const el = $(id); if(el) el.addEventListener('click', fn); }
+function chipHTML(n, i){
+  return `<div class="chip ${n.dir}" data-i="${i}"><div class="h">${n.hole}</div><div class="d">${n.dir==='B'?'Blow ↑':'Draw ↓'}</div><div class="n">${n.name}</div></div>`;
+}
+function chipsHTML(seq, big){
+  let i = 0, html = '';
+  seq.forEach(([k,b])=>{ if(k==='R') html += '<div class="sep" aria-hidden="true"></div>'; else html += chipHTML(Object.assign(N(k),{beats:b}), i++); });
+  return `<div class="chips${big?' big':''}" id="chips">${html}</div>
+  <div class="legend"><span><b class="B">Blow ↑</b> = breathe out</span><span><b class="D">Draw ↓</b> = breathe in</span></div>`;
+}
+function setChip(i, cls, onlyOne){
+  const chips = document.querySelectorAll('#chips .chip');
+  if(onlyOne) chips.forEach(c=>c.classList.remove(cls));
+  if(i>=0 && chips[i]) chips[i].classList.add(cls);
+}
+function clearChips(){ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('ok','err','cur','lit')); }
+function flashChip(i, cls, ms=500){ const c = document.querySelectorAll('#chips .chip')[i]; if(!c) return; c.classList.add(cls); setTimeout(()=>c.classList.remove(cls), ms); }
+function listenWithLights(seq, pct, bpm){
+  clearChips();
+  playSeq(seq, pct, i=>{ setChip(i,'lit',true); if(i<0) clearChips(); }, bpm);
+}
+function modal(html, wire){
+  const root = $('modalRoot');
+  root.innerHTML = `<div class="modal" id="modalBg"><div class="card">${html}</div></div>`;
+  $('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
+  wire && wire();
+}
+function closeModal(){ $('modalRoot').innerHTML = ''; }
+
+const TIPS = {
+  two:['Sounding two holes? Pucker a bit tighter, like sipping through a thin straw.',
+       'Let the harmonica go a little deeper between your lips. The soft inside of your lips seals better than the dry outside.',
+       'Try tilting the back of the harmonica up a touch, and keep your lips relaxed and moist.'],
+  noisy:['That sounds breathy or like more than one hole. Pucker smaller and breathe a little more gently.',
+         'Cover the holes either side with your lips. Only one hole should get air.'],
+  pitch:['Nearly there! Relax your jaw and throat. Tensing up can accidentally bend the note flat.',
+         'You are a little off pitch. Breathe softer and keep your tongue low and relaxed.'],
+  soft:['I can barely hear you. Breathe a little stronger, but keep it steady and gentle.',
+        'Bring the harmonica a bit closer to the microphone, or play a little louder.'],
+  good:['Lovely and clean!','That is it. Nice tone.','Great breath control.','Spot on.']
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function wrongTip(n, T){
+  const want = MIDI_POS[T][0]; const got = MIDI_POS[n] ? MIDI_POS[n] : null;
+  if(!got) return 'That note is outside the song. Find hole '+want.hole+' and '+(want.dir==='B'?'breathe out':'breathe in')+'.';
+  const same = got.find(p=>p.hole===want.hole);
+  if(same) return 'Right hole, wrong direction: '+(want.dir==='B'?'breathe OUT (blow)':'breathe IN (draw)')+' on hole '+want.hole+'.';
+  const g = got.reduce((a,p)=>Math.abs(p.hole-want.hole)<Math.abs(a.hole-want.hole)?p:a, got[0]);
+  const diff = want.hole - g.hole;
+  return 'That was '+g.hole+' '+(g.dir==='B'?'Blow':'Draw')+'. Slide '+Math.abs(diff)+' hole'+(Math.abs(diff)>1?'s':'')+' '+(diff>0?'to the right (higher)':'to the left (lower)')+'.';
+}
+
+/* --- live feedback panel --- */
+function feedbackHTML(targetLabel){
+  return `<div class="fb" aria-live="polite">
+    <div class="target">Play<b id="fbTarget">${targetLabel}</b></div>
+    <div class="status" id="fbStatus"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="70" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="440" id="fbRing" stroke-linecap="round"/></svg><div class="ic" id="fbIc">👂</div><div class="tx" id="fbTx">Listening…</div></div>
+    <div class="playing">You're playing: <b id="fbPlaying">—</b></div>
+    <div class="meter"><div class="mid"></div><div class="needle" id="fbNeedle"></div></div>
+    <div class="mlabels"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+    <div class="bars"><span>Volume</span><div class="bar"><div id="fbVol"></div></div><span>Clean note</span><div class="bar cl"><div id="fbCl"></div></div></div>
+    <div class="tip" id="fbTip"></div>
+  </div>`;
+}
+let fbLockUntil = 0;
+function fbStatus(cls, ic, tx, ring){
+  const s = $('fbStatus'); if(!s) return;
+  s.className = 'status '+(cls||'');
+  $('fbIc').textContent = ic; $('fbTx').textContent = tx;
+  $('fbRing').style.strokeDashoffset = 440*(1-(ring||0));
+}
+function updateFeedback(j, r, prog){
+  if(!$('fbStatus')) return;
+  $('fbVol').style.width = Math.round((r.level||0)*100)+'%';
+  $('fbCl').style.width = Math.round((r.silent||r.muted?0:r.clarity)*100)+'%';
+  const nd = $('fbNeedle');
+  if(j.n != null){
+    const c = j.toT!=null && Math.abs(j.toT) <= 150 ? j.toT : j.cents;
+    nd.style.left = (50 + Math.max(-50, Math.min(50, c/2)))+'%'; nd.style.opacity = 1;
+    $('fbPlaying').textContent = posLabel(j.n)+'  ('+midiName(j.n)+')';
+  } else { nd.style.opacity = .25; nd.style.left='50%'; $('fbPlaying').textContent = j.state==='unclean' ? 'not a clear note' : '—'; }
+  if(performance.now() < fbLockUntil) return;
+  if(j.state==='muted') return fbStatus('', '🔊', 'Listen…');
+  if(j.waiting) return fbStatus('', '😮‍💨', 'Stop, breathe, then play again');
+  switch(j.state){
+    case 'good':   return fbStatus('good', prog>0.98?'✓':'♪', 'Hold it…', prog);
+    case 'close':  return fbStatus('amber', '~', 'Close!');
+    case 'unclean':return fbStatus('amber', '~', j.reason==='two'?'Not quite clean':'Not a clear note');
+    case 'wrong':  return j.wrongShown ? fbStatus('bad', '✕', 'Different note') : fbStatus('amber','~','Finding it…');
+    case 'soft':   return fbStatus('', '👂', 'A little louder');
+    default:       return fbStatus('', '👂', 'Listening…');
+  }
+}
+function fbSuccess(text){ fbLockUntil = performance.now()+900; fbStatus('success pulse', '✓', text||'Yes!', 1); }
+function fbWrong(text){ fbLockUntil = performance.now()+700; fbStatus('bad pulse', '✕', text||'Wrong note', 0); }
+function setTip(t){ const el = $('fbTip'); if(el) el.textContent = t||''; }
+function dotsHTML(need, have){ let h=''; for(let i=0;i<need;i++) h += `<span class="${i<have?'on':''}"></span>`; return `<div class="dots" id="dots" aria-label="${have} of ${need} in a row">${h}</div><div class="center small muted" id="dotsTx">${need} correct in a row to pass</div>`; }
+function setDots(need, have){ const d = $('dots'); if(!d) return; d.outerHTML = dotsHTML(need, have).split('</div><div')[0]+'</div>'; }
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+let view = {screen:'home'};
+function go(v){ cleanup(); view = v; render(); window.scrollTo(0,0); }
+function cleanup(){ frameHandler = null; Mic.thrOverride = null; stopAll(); stopPlayAlong(); closeModal(); fbLockUntil = 0; }
+function render(){
+  updateHeader();
+  if(view.screen==='home') return renderHome();
+  if(view.screen==='step') return renderStep();
+  if(view.screen==='settings') return renderSettings();
+  if(view.screen==='tab') return renderTabSheet();
+  if(view.screen==='tuner') return renderTuner();
+}
+on('homeBtn', ()=>go({screen:'home'}));
+on('setBtn', ()=>go({screen:'settings'}));
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  const cur = firstOpenIndex(), allDone = STEPS.every(s=>isPassed(s.id));
+  let html = `<h1>Learn the Piano Man harmonica part</h1>
+  <p class="lead muted">C harmonica · holes 4 to 6 · no bends. One small step at a time.</p>
+  <button class="btn primary big" id="cont">${allDone?'🎉 Play along again':(Object.keys(S.done).length||Object.keys(S.skipped).length?'Continue: ':'Start: ')+(allDone?'':STEPS[cur].title)}</button>
+  <button class="btn secondary" id="tabSheet">📜 See the full tab</button>`;
+  let g = 0;
+  STEPS.forEach((s,i)=>{
+    if(s.g !== g){ g = s.g; html += `<div class="group">${g}. ${GROUPS[g-1]}</div>`; }
+    const done = S.done[s.id], sk = !done && S.skipped[s.id], unl = isUnlocked(i), isCur = i===cur && !allDone;
+    const cls = done?'done':sk?'skip':isCur?'cur':unl?'':'locked';
+    const icon = done?'✓':sk?'⤼':isCur?'▶':unl?(i+1):'🔒';
+    html += `<button class="steprow ${cls}" data-step="${i}"><span class="si">${icon}</span><span class="st">${s.title}${sk?'<br><span class="small muted">skipped, come back any time</span>':''}</span></button>`;
+  });
+  html += `<div class="group">🎶 Practice songs</div><p class="small muted" style="margin:0">Always open. Easy tunes, mostly on the same holes as Piano Man. Best tried after you've learned the notes in section 3. Let It Be is a stretch goal higher up the harmonica.</p>`;
+  SONGS.forEach((s,k)=>{ html += `<button class="steprow ${S.done[s.id]?'done':''}" data-song="${k}"><span class="si">${S.done[s.id]?'✓':'♪'}</span><span class="st">${s.title}</span></button>`; });
+  app.innerHTML = html;
+  app.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click', ()=>go({screen:'step', song:+b.dataset.song, phase:'learn', stage:0})));
+  on('cont', ()=>go({screen:'step', i: allDone ? STEPS.length-1 : cur, phase:'learn', page:0, stage:0}));
+  on('tabSheet', ()=>go({screen:'tab'}));
+  app.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{
+    const i = +b.dataset.step;
+    if(isUnlocked(i)) return go({screen:'step', i, phase:'learn', page:0, stage:0});
+    modal(`<h2>Skip ahead?</h2><p>This step is still locked. You can jump straight to “${STEPS[i].title}”. The steps before it will be marked as skipped, and you can come back to them any time.</p>
+      <button class="btn primary" id="mYes">Skip ahead</button><button class="btn secondary" id="mNo">Stay here</button>`, ()=>{
+      on('mNo', closeModal);
+      on('mYes', ()=>{ for(let k=0;k<i;k++) if(!isPassed(STEPS[k].id)) S.skipped[STEPS[k].id]=true; save(); go({screen:'step', i, phase:'learn', page:0, stage:0}); });
+    });
+  }));
+}
+
+/* ---------- STEP SCREEN ---------- */
+const curStep = () => view.song!=null ? SONGS[view.song] : STEPS[view.i];
+function stepHead(st, i){
+  if(st.bpm) return `<div class="eyebrow">Practice song ${view.song+1} of ${SONGS.length}</div>`;
+  return `<div class="eyebrow">${st.g}. ${GROUPS[st.g-1]} · step ${i+1} of ${STEPS.length}</div>`;
+}
+function renderStep(){
+  const st = curStep();
+  if(st.type==='meet') return renderMeet(st);
+  if(st.type==='play') return renderPlayAlong(st);
+  if(view.phase==='learn') return renderLearn(st);
+  if(view.phase==='mic') return renderMicAsk(st);
+  if(view.phase==='micfail') return renderMicFail(st);
+  if(view.phase==='calib') return renderCalibration(st);
+  if(view.phase==='practice') return renderPractice(st);
+  if(view.phase==='done') return renderStepDone(st);
+}
+const stageInfo = (st, stage) => !st.stages ? null : (stage===0 ? {name:'slow', pct:50, label:'Stage 1 of 2 · slowly (50% speed)'} : {name:'normal', pct:100, label:'Stage 2 of 2 · normal speed'});
+function seqFor(st){ return st.seq || [[st.note, 4]]; }
+
+function renderLearn(st){
+  const si = stageInfo(st, view.stage);
+  const seq = seqFor(st);
+  app.innerHTML = `${stepHead(st, view.i)}
+    <h1>${st.title}</h1>
+    ${si?`<div class="stagebadge">${si.label}</div>`:''}
+    <p class="lead">${si && view.stage===1 ? 'Nice work at slow speed! Now the same notes at the real tempo. Listen first, then play along with the feel of it. You only need to hold each note briefly.' : st.text}</p>
+    ${chipsHTML(seq, seq.length<=2)}
+    <button class="btn secondary" id="listen">▶ Listen${si?(' ('+si.pct+'% speed)'):''}</button>
+    <button class="btn primary big" id="turn">🎵 Your turn</button>
+    ${st.bpm?'':'<button class="link" id="skip">Skip this step</button>'}
+    ${st.bpm?'<button class="btn secondary" id="pa">Play along with scrolling notes</button>':''}`;
+  on('pa', ()=>go({screen:'step', i:STEPS.length-1, phase:'learn', piece:st.id}));
+  on('listen', ()=>listenWithLights(seq, si?si.pct:60, st.bpm));
+  on('turn', ()=>startTurn(st));
+  on('skip', ()=>skipStep(st));
+}
+async function startTurn(st){
+  stopAll();
+  if(S.mode === null) return go(Object.assign({}, view, {phase:'mic'}));
+  if(S.mode === 'tap') return go(Object.assign({}, view, {phase:'practice'}));
+  try{ await startMic(); }
+  catch(e){ return go(Object.assign({}, view, {phase:'micfail', err:String(e && e.name || e)})); }
+  if(S.threshold == null || (st.type==='breath' && !view.calibrated)) return go(Object.assign({}, view, {phase:'calib'}));
+  go(Object.assign({}, view, {phase:'practice'}));
+}
+function skipStep(st){
+  if(st.bpm) return go({screen:'home'});
+  if(!S.done[st.id]) S.skipped[st.id] = true; save();
+  const next = view.i+1 < STEPS.length ? view.i+1 : null;
+  if(next == null) go({screen:'home'}); else go({screen:'step', i:next, phase:'learn', page:0, stage:0});
+}
+function completeStep(st){
+  S.done[st.id] = true; delete S.skipped[st.id]; save(); markPracticed();
+  go(Object.assign({}, view, {phase:'done'}));
+}
+function renderStepDone(st){
+  if(st.bpm) return renderSongDone(st);
+  const next = view.i+1 < STEPS.length ? STEPS[view.i+1] : null;
+  app.innerHTML = `<div class="celebrate pulse">✅</div>
+    <h1 class="center">Step complete!</h1>
+    <p class="lead center">${pick(['You are making real progress.','That is one more piece of the song in your hands.','Lovely playing. Take a breath and keep going.'])}</p>
+    ${next?`<button class="btn primary big" id="next">Next: ${next.title}</button>`:''}
+    <button class="btn secondary" id="again">Practise this again</button>
+    <button class="btn secondary" id="home">Back to the course</button>`;
+  on('next', ()=>go({screen:'step', i:view.i+1, phase:'learn', page:0, stage:0}));
+  on('again', ()=>go({screen:'step', i:view.i, phase:'learn', page:0, stage:0}));
+  on('home', ()=>go({screen:'home'}));
+}
+
+function renderSongDone(st){
+  const k = view.song, next = SONGS[k+1];
+  app.innerHTML = `<div class="celebrate pulse">🎶</div>
+    <h1 class="center">You played ${st.title}!</h1>
+    <p class="lead center">Every song you learn makes the Piano Man moves easier.</p>
+    <button class="btn primary big" id="pa">Play it along with the scrolling notes</button>
+    ${next?`<button class="btn secondary" id="next">Next song: ${next.title}</button>`:''}
+    <button class="btn secondary" id="home">Back to the course</button>`;
+  on('pa', ()=>go({screen:'step', i:STEPS.length-1, phase:'learn', piece:st.id}));
+  on('next', ()=>go({screen:'step', song:k+1, phase:'learn', stage:0}));
+  on('home', ()=>go({screen:'home'}));
+}
+
+/* --- mic permission --- */
+function renderMicAsk(st){
+  app.innerHTML = `<div class="celebrate">🎤</div><h1 class="center">Can I listen while you play?</h1>
+    <p class="lead">To check your notes, this app uses your microphone to hear which hole you are playing and whether it sounds clean. The sound is analysed right here on your device. Nothing is recorded, stored or sent anywhere.</p>
+    <p class="muted small">Your browser will ask for permission next. Choose <b>Allow</b>.</p>
+    <button class="btn primary big" id="allow">Allow microphone</button>
+    <button class="btn secondary" id="tap">No mic: I'll tap when I've played it</button>`;
+  on('allow', async ()=>{
+    try{ await startMic(); S.mode='mic'; save(); go(Object.assign({}, view, {phase:'calib'})); }
+    catch(e){ go(Object.assign({}, view, {phase:'micfail', err:String(e && e.name || e)})); }
+  });
+  on('tap', ()=>{ S.mode='tap'; save(); go(Object.assign({}, view, {phase:'practice'})); });
+}
+function renderMicFail(st){
+  const blocked = /NotAllowed|Security|Permission/i.test(view.err||'');
+  const insecure = !window.isSecureContext;
+  app.innerHTML = `<div class="celebrate">🙉</div><h1 class="center">I can't hear the microphone</h1>
+    <p class="lead">${insecure ? 'Your browser only allows the microphone on secure (https) pages or files opened directly on your computer.' : blocked ? 'Microphone access was blocked. You can allow it in your browser’s site settings (in Safari: aA menu › Website Settings; in Chrome: the icon left of the address) and then try again.' : 'No microphone was found, or this browser does not support it.'}</p>
+    <p>No problem: you can still learn everything in <b>tap mode</b>. Listen, play, and tap ✓ when you think you nailed it.</p>
+    <button class="btn primary big" id="tap">Continue in tap mode</button>
+    <button class="btn secondary" id="retry">Try the microphone again</button>`;
+  on('tap', ()=>{ S.mode='tap'; save(); go(Object.assign({}, view, {phase:'practice'})); });
+  on('retry', ()=>{ S.mode='mic'; save(); startTurn(curStep()); });
+}
+
+/* --- calibration --- */
+function renderCalibration(st, onDone){
+  const finish = onDone || (()=>go(Object.assign({}, view, {phase:'practice', calibrated:true})));
+  app.innerHTML = `<div class="eyebrow">Quick calibration · 10 seconds</div>
+    <h1 id="cTitle">First, a moment of quiet</h1>
+    <p class="lead" id="cText">Hold your harmonica ready, but don't play yet. I'll listen to your room for 2 seconds so I can tell your playing apart from background noise.</p>
+    <div class="fb"><div class="status" id="fbStatus"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="70" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="440" id="fbRing" stroke-linecap="round"/></svg><div class="ic" id="fbIc">🤫</div><div class="tx" id="fbTx">Ready</div></div>
+    <div class="bars"><span>Volume</span><div class="bar"><div id="fbVol"></div></div></div><div class="tip" id="fbTip"></div></div>
+    <button class="btn primary big" id="cGo">Start</button>
+    <button class="link" id="cSkip" style="display:none">Skip calibration</button>`;
+  on('cSkip', ()=>{ if(S.threshold==null){ S.threshold = 0.01; save(); } finish(); });
+  on('cGo', ()=>{
+    $('cGo').style.display='none';
+    let phase = 'quiet', t0 = performance.now(), samples = [], noise = 0, goodMs = 0, levels = [], last = 0;
+    Mic.thrOverride = 1e-6;
+    frameHandler = (r, now)=>{
+      const dt = last ? Math.min(100, now-last) : 16; last = now;
+      if(phase==='quiet'){
+        samples.push(r.rms);
+        $('fbVol').style.width = Math.min(100, r.rms*800)+'%';
+        fbStatus('', '🤫', 'Listening to the room…', (now-t0)/2000);
+        if(now - t0 > 2000){
+          samples.sort((a,b)=>a-b); noise = samples[Math.floor(samples.length*0.9)] || 0.002;
+          Mic.thrOverride = Math.max(0.002, noise*1.6);
+          phase = 'play'; t0 = now;
+          $('cTitle').textContent = 'Now play 4 Blow and hold it';
+          $('cText').textContent = 'Put your lips on hole 4 and breathe out gently and steadily, for about a second.';
+          fbStatus('', '4', 'Blow ↑');
+        }
+      } else if(phase==='play'){
+        $('fbVol').style.width = Math.min(100, r.rms*800)+'%';
+        const j = judge(r, 72);
+        if(j.n === 72 || j.state==='good'){ goodMs += dt; levels.push(r.rms); }
+        fbStatus(goodMs>0?'good':'', goodMs>0?'♪':'4', goodMs>0?'Hearing you… hold it':'Blow ↑', goodMs/1000);
+        if(now - t0 > 9000){ $('cSkip').style.display='block'; setTip('Not hearing 4 Blow yet. Check you are on hole 4 (count from the left), breathe out, and play a little louder. Or skip this for now.'); }
+        if(goodMs >= 1000){
+          levels.sort((a,b)=>a-b); const play = levels[levels.length>>1];
+          // threshold: comfortably above room noise, but well below your playing level
+          S.threshold = Math.max(0.002, Math.min(noise*2.5, play*0.3), noise*1.3);
+          save(); phase = 'done'; frameHandler = null; Mic.thrOverride = null; markPracticed();
+          fbSuccess('Calibrated');
+          $('cTitle').textContent = 'All set!';
+          $('cText').textContent = 'I can hear you clearly now. You can redo this any time from settings (⚙︎) if you move to a noisier room.';
+          setTip('');
+          const b = $('cGo'); b.textContent = 'Continue'; b.style.display='block';
+          b.replaceWith(b.cloneNode(true)); on('cGo', finish);
+        }
+      }
+    };
+  });
+}
+
+/* --- practice --- */
+function renderPractice(st){
+  const si = stageInfo(st, view.stage);
+  const seq = seqFor(st);
+  const notes = notesOf(seq);
+  const single = notes.length === 1;
+  const need = st.need || 3;
+  const tap = S.mode !== 'mic' || !Mic.ok;
+  app.innerHTML = `${stepHead(st, view.i)}
+    <h2>${st.title}</h2>
+    ${si?`<div class="stagebadge">${si.label}</div>`:''}
+    ${tap?'<div class="banner">Tap mode: play it, then tap honestly ✓ or ✕. <button class="link" id="useMic" style="display:inline;padding:0 4px;margin:0">Use mic instead</button></div>':''}
+    ${chipsHTML(seq, single)}
+    ${tap ? `<div class="fb"><div class="target">Play<b id="fbTarget">${single?notes[0].label:'the notes above'}</b></div><div class="tip" id="fbTip">${single?'Hold it steady for a second.':'Go from left to right. Take your time.'}</div></div>
+      <div class="btnrow"><button class="btn bad" id="tNo">✕ Not yet</button><button class="btn good" id="tYes">✓ Played it cleanly</button></div>`
+      : feedbackHTML(notes[0].label)}
+    ${dotsHTML(need, 0)}
+    <div class="btnrow"><button class="btn secondary" id="listen">▶ Listen again</button><button class="btn secondary" id="back">Course</button></div>
+    ${st.bpm?'':'<button class="link" id="skip">Skip this step</button>'}`;
+  on('listen', ()=>listenWithLights(seq, si?si.pct:60, st.bpm));
+  on('back', ()=>go({screen:'home'}));
+  on('skip', ()=>skipStep(st));
+  on('useMic', ()=>{ S.mode='mic'; save(); startTurn(st); });
+
+  let inRow = 0, idx = 0, clean = true, onsets = [], runs = 0, fails = 0;
+  const passStage = ()=>{
+    frameHandler = null;
+    if(st.stages && view.stage===0){ markPracticed(); setTimeout(()=>go(Object.assign({}, view, {phase:'learn', stage:1})), 900); }
+    else setTimeout(()=>completeStep(st), 900);
+  };
+  const score = (ok, msg)=>{
+    inRow = ok ? inRow+1 : 0;
+    setDots(need, inRow);
+    if(ok){ markPracticed(); fails = 0; } else fails++;
+    if(msg) setTip(msg);
+    if(inRow >= need) passStage();
+  };
+
+  if(tap){
+    setChip(0,'cur');
+    on('tYes', ()=>{ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.add('ok')); setTimeout(clearChips, 600); score(true, pick(TIPS.good)+(inRow+1<need?' Again!':'')); });
+    on('tNo', ()=>{ score(false, pick([...TIPS.two, ...TIPS.pitch])); });
+    return;
+  }
+
+  const beatMs = beatSec(100, st.bpm)*1000;
+  const holdFor = k => st.type==='breath' ? 1000 : single ? 500 : (si && si.name==='normal') ? Math.max(120, Math.min(400, notes[k].beats*beatMs*0.45)) : 400;
+  setChip(0,'cur',true);
+  const tracker = makeTracker({
+    target: ()=>notes[idx].midi,
+    hold: ()=>holdFor(idx),
+    ignore: ()=> idx>0 ? notes[idx-1].midi : null,
+    tick: (j, r, p)=>updateFeedback(j, r, p),
+    struggle: (reason)=>setTip(pick(TIPS[reason]||TIPS.two)),
+    wrong: (n, T)=>{
+      clean = false; fbWrong(); flashChip(idx,'err',700); setTip(wrongTip(n, T));
+      if(single) score(false);
+    },
+    success: (gStart)=>{
+      if(single){
+        fbSuccess(); tracker.requireRelease();
+        score(true, inRow+1 >= need ? 'Perfect. Step passed!' : pick(TIPS.good)+' Now stop, breathe, and play it again.');
+        return;
+      }
+      onsets.push(gStart);
+      setChip(idx,'ok'); idx++;
+      if(idx < notes.length){
+        setChip(idx,'cur',true);
+        $('fbTarget').textContent = notes[idx].label;
+        if(notes[idx].midi === notes[idx-1].midi) tracker.requireRelease();
+        fbSuccess('✓'); fbLockUntil = performance.now()+250;
+        return;
+      }
+      // finished a run
+      runs++;
+      let ok = clean, msg;
+      if(si && si.name==='normal'){
+        const nominal = notes.slice(0,-1).reduce((a,n)=>a+n.beats,0)*beatMs;
+        const took = onsets[onsets.length-1] - onsets[0];
+        if(took > nominal*1.75 + 600){ ok = false; msg = 'All the right notes! A little slow though: that took '+(took/1000).toFixed(1)+'s, the song does it in about '+(nominal/1000).toFixed(1)+'s. Listen again and keep it flowing.'; }
+      }
+      if(ok){ fbSuccess('Clean run!'); msg = msg || (inRow+1>=need ? 'Beautiful. Passed!' : 'Clean run! Once more from the start.'); }
+      else { fbStatus('amber pulse','~','Run finished'); fbLockUntil = performance.now()+900; msg = msg || 'You got there, with a slip or two. Go again from the first note; slow and clean beats fast and messy.'; }
+      score(ok, msg);
+      if(!ok && fails >= 3) setTip('Tip: press “Listen again” and hum along first. Then play just the first two notes until they feel easy, and build up from there. You can also skip ahead and come back later.');
+      idx = 0; clean = true; onsets = [];
+      setTimeout(()=>{ if(inRow < need){ clearChips(); setChip(0,'cur',true); const t=$('fbTarget'); if(t) t.textContent = notes[0].label; } }, 900);
+      tracker.requireRelease();
+    }
+  });
+  frameHandler = (r, now)=>tracker.frame(r, now);
+}
+
+/* --- Meet the harmonica (info pages) --- */
+function harpSVG(highlight){
+  const blowN = ['C','E','G','C','E','G','C','E','G','C'], drawN = ['D','G','B','D','F','A','B','D','F','A'];
+  let holes = '', nums = '', bl = '', dr = '';
+  for(let h=1; h<=10; h++){
+    const x = 22 + (h-1)*48, hl = highlight.includes(h);
+    nums += `<text x="${x+18}" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="${hl?'#2a7f7a':'#1f2a33'}">${h}</text>`;
+    holes += `<rect x="${x+4}" y="${50}" width="28" height="22" rx="4" fill="${hl?'#2a7f7a':'#1f2a33'}"/>`;
+    bl += `<text x="${x+18}" y="134" text-anchor="middle" font-size="20" font-weight="700" fill="#3567b0" opacity="${hl?1:.55}">${blowN[h-1]}</text>`;
+    dr += `<text x="${x+18}" y="160" text-anchor="middle" font-size="20" font-weight="700" fill="#c9741f" opacity="${hl?1:.55}">${drawN[h-1]}</text>`;
+  }
+  return `<svg class="diagram" viewBox="0 0 520 170" role="img" aria-label="Harmonica with holes 1 to 10; holes 4, 5 and 6 highlighted">
+    <rect x="8" y="36" width="504" height="52" rx="12" fill="#c9ced3" stroke="#8b939b" stroke-width="2"/>
+    <rect x="8" y="36" width="504" height="10" rx="5" fill="#e6e9ec"/>
+    <rect x="8" y="78" width="504" height="10" rx="5" fill="#e6e9ec"/>
+    ${holes}${nums}
+    <line x1="8" y1="108" x2="512" y2="108" stroke="#e4ddd2"/>
+    ${bl}${dr}</svg>
+    <div class="legend"><span><b class="B">Top row</b> = blow note</span><span><b class="D">Bottom row</b> = draw note</span><span>Low ← → high</span></div>`;
+}
+function renderMeet(st){
+  const pages = [
+    {h:'How to hold it', b:`<div class="celebrate">🖐️</div><p class="lead">Hold the harmonica in your <b>left hand</b>, between thumb and first finger, with the <b>numbers on top</b> facing you. Hole 1 (the low notes) is on the left.</p><p class="lead">Cup your right hand loosely behind it. Relax your shoulders, sit or stand tall, and keep your head level. Put the harmonica to your lips, not your lips to the harmonica.</p>`},
+    {h:'Hole numbers', b:`${harpSVG([4,5,6])}<p class="lead">A 10-hole harmonica in C has holes numbered 1 to 10 from left to right. The Piano Man part only uses <b>holes 4, 5 and 6</b>, highlighted above. Hole 4 sits just left of the middle, so with a little practice you'll find it by feel.</p>`},
+    {h:'Blow and draw', b:`<p class="lead">Every hole plays <b>two notes</b>: one when you breathe out (<b style="color:var(--blow)">blow</b>) and one when you breathe in (<b style="color:var(--draw)">draw</b>).</p><p class="lead">In harmonica tab, a plain number means blow and a minus sign means draw: <b>4</b> = 4 Blow, <b>-4</b> = 4 Draw. Listen to the difference:</p>
+      <div class="btnrow"><button class="btn secondary" id="l4b">▶ 4 Blow (C)</button><button class="btn secondary" id="l4d">▶ 4 Draw (D)</button></div>
+      <p class="muted small">Don't worry about playing yet. That's the next step.</p>`}
+  ];
+  const p = Math.min(view.page||0, pages.length-1), last = p === pages.length-1;
+  app.innerHTML = `${stepHead(st, view.i)}<h1>${pages[p].h}</h1>${pages[p].b}
+    <div class="dots">${pages.map((_,k)=>`<span class="${k<=p?'on':''}"></span>`).join('')}</div>
+    <button class="btn primary big" id="next">${last?"Got it ✓":'Next'}</button>
+    ${p>0?'<button class="btn secondary" id="prev">Back</button>':''}`;
+  on('l4b', ()=>playSeq([['4B',4]], 60));
+  on('l4d', ()=>playSeq([['4D',4]], 60));
+  on('prev', ()=>go(Object.assign({}, view, {page:p-1})));
+  on('next', ()=> last ? completeStep(st) : go(Object.assign({}, view, {page:p+1})));
+}
+
+/* =====================================================================
+   PLAY-ALONG
+   ===================================================================== */
+let play = null;
+function stopPlayAlong(){ if(play){ play.running = false; cancelAnimationFrame(play.raf); play = null; } }
+function renderPlayAlong(st){
+  const pieceKey = view.piece || 'intro';
+  const tap = S.mode !== 'mic';
+  app.innerHTML = `${stepHead(st, view.i)}<h1>Play-along</h1>
+    <p class="muted">Play each note as it reaches the green line, and hold it while the bar passes.</p>
+    <div class="small muted">Piano Man</div>
+    <div class="seg" id="pieces">${Object.entries(PIECES).filter(([k,p])=>!p.song).map(([k,p])=>`<button data-p="${k}" class="${k===pieceKey?'on':''}">${p.name}</button>`).join('')}</div>
+    <div class="small muted">Practice songs</div>
+    <div class="seg">${Object.entries(PIECES).filter(([k,p])=>p.song).map(([k,p])=>`<button data-p="${k}" class="${k===pieceKey?'on':''}">${p.name}</button>`).join('')}</div>
+    <label class="small muted" for="tempo">Tempo: <b id="tempoV">${S.tempo}%</b> of song speed</label>
+    <input type="range" id="tempo" min="30" max="100" step="5" value="${S.tempo}">
+    <canvas id="cv" height="300" aria-label="Scrolling tab"></canvas>
+    <div class="fb" style="padding:12px"><div class="btnrow" style="align-items:center"><div style="flex:1;text-align:left"><div class="small muted">Score</div><div class="big-number" id="score">–</div></div><div style="flex:1;text-align:right"><div class="small muted">Now</div><div id="nowNote" style="font-size:1.4rem;font-weight:800">–</div></div></div><div class="tip" id="fbTip">${tap?'Mic is off (tap mode), so there is no scoring. Just play along with the display.':''}</div></div>
+    <button class="btn primary big" id="startBtn">▶ Start</button>
+    <div class="toggle"><span>Metronome click</span><input type="checkbox" id="metro" checked></div>
+    <div class="toggle"><span>Guide tone <span class="small muted">(use headphones, or the mic hears it)</span></span><input type="checkbox" id="guide"></div>
+    <button class="btn secondary" id="back">Back to the course</button>`;
+  const cv = $('cv');
+  app.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click', ()=>go(Object.assign({}, view, {piece:b.dataset.p}))));
+  $('tempo').addEventListener('input', e=>{ S.tempo = +e.target.value; $('tempoV').textContent = S.tempo+'%'; save(); });
+  on('back', ()=>go({screen:'home'}));
+  // build timeline
+  let tB = 0; const tl = [];
+  PIECES[pieceKey].seq.forEach(([k,b])=>{ if(k!=='R') tl.push(Object.assign(N(k), {start:tB, beats:b, matched:0, res:null})); tB += b; });
+  const totalBeats = tB;
+  const lanes = [...new Set(tl.map(n=>n.key))].sort((a,b)=>N(b).midi-N(a).midi);
+  const piece = PIECES[pieceKey], meter = piece.meter || 3;
+  const draw = (beatNow, live)=>drawLanes(cv, tl, lanes, beatNow, live, meter);
+  cv._lanes = lanes.length; sizeCanvas(cv); draw(-4, null);
+  window.onresize = ()=>{ if(view.screen==='step' && curStep().type==='play'){ sizeCanvas(cv); draw(play?play.beat:-4, null); } };
+
+  on('startBtn', async ()=>{
+    if(play){ stopPlayAlong(); stopAll(); $('startBtn').textContent='▶ Start'; return; }
+    if(S.mode === 'mic'){ try{ await startMic(); }catch(e){ S.mode='tap'; save(); setTip('Microphone unavailable, so this run is not scored.'); } }
+    const c = getCtx(); stopAll();
+    tl.forEach(n=>{ n.matched = 0; n.res = null; });
+    const pct = S.tempo, bs = beatSec(pct, piece.bpm), countIn = meter;
+    const t0 = c.currentTime + 0.3 + countIn*bs;
+    if($('metro').checked){ for(let b=-countIn; b<totalBeats; b++) click(t0 + b*bs, ((b%meter)+meter)%meter===0); }
+    else { for(let b=-countIn; b<0; b++) click(t0 + b*bs, b===-countIn); }
+    if($('guide').checked) tl.forEach(n=>tone(n.midi, t0+n.start*bs, n.beats*bs*0.92, 0.16));
+    $('startBtn').textContent = '■ Stop'; cv.scrollIntoView({behavior:'smooth', block:'center'});
+    play = {running:true, beat:-countIn, raf:0};
+    const scoring = S.mode==='mic' && Mic.ok;
+    let lastBeat = null;
+    const step = ()=>{
+      if(!play || !play.running) return;
+      const beat = (c.currentTime - t0)/bs; play.beat = beat;
+      const dB = lastBeat==null ? 0 : Math.max(0, beat-lastBeat); lastBeat = beat;
+      let live = null;
+      if(scoring){
+        const r = readPitch();
+        if(r.midiS != null && r.midiS >= 59.5 && r.clarity > 0.7) live = Math.round(r.midiS);
+        tl.forEach(n=>{
+          if(n.res) return;
+          if(beat >= n.start-0.3 && beat <= n.start+n.beats+0.3 && live === n.midi) n.matched += dB;
+          const need = Math.min(n.beats*0.4, 1.0);
+          if(n.matched >= need) n.res = 'hit';
+          else if(beat > n.start+n.beats+0.3) n.res = 'miss';
+        });
+        const doneN = tl.filter(n=>n.res), hits = doneN.filter(n=>n.res==='hit').length;
+        $('score').textContent = doneN.length ? Math.round(100*hits/doneN.length)+'%' : '–';
+      }
+      const cur = tl.find(n=>beat >= n.start && beat < n.start+n.beats);
+      $('nowNote').textContent = beat < 0 ? 'Get ready… '+Math.ceil(-beat) : cur ? cur.label : 'breathe';
+      draw(beat, live);
+      if(beat > totalBeats + 1){
+        stopPlayAlong(); $('startBtn').textContent = '▶ Start again';
+        const hits = tl.filter(n=>n.res==='hit').length, pctScore = Math.round(100*hits/tl.length);
+        markPracticed();
+        if(scoring){
+          S.best[pieceKey+'@'+pct] = Math.max(S.best[pieceKey+'@'+pct]||0, pctScore); save();
+          let msg = pctScore>=85 ? (pct<100?'Excellent! Try nudging the tempo up 10%.':'Superb, that is the real thing at full speed!') : pctScore>=70 ? 'Good run! A couple more at this speed and it will feel easy.' : 'Keep at it at this speed, or slow it down a notch. Misses usually come from the jumps between holes 4 and 5.';
+          setTip(pctScore+'% of notes hit. '+msg);
+          if(pctScore >= 70 && !piece.song && !S.done[st.id]){ S.done[st.id] = true; delete S.skipped[st.id]; save(); updateHeader(); setTip(pctScore+'% of notes hit. 🎉 '+(STEPS.every(x=>S.done[x.id])?'You have completed the whole course!':'Play-along step passed!')+' Keep playing along and raise the tempo towards 100%.'); }
+        } else {
+          setTip('Finished! How did it feel?');
+          if(!piece.song && !S.done[st.id]){ modal(`<h2>Did you play along?</h2><p>Mark the course as complete if you played through the whole thing.</p><button class="btn good" id="mYes">✓ Yes, I played it</button><button class="btn secondary" id="mNo">Not yet</button>`, ()=>{ on('mNo', closeModal); on('mYes', ()=>{ S.done[st.id]=true; save(); updateHeader(); closeModal(); setTip('🎉 Course complete! Keep raising the tempo.'); }); }); }
+        }
+        return;
+      }
+      play.raf = requestAnimationFrame(step);
+    };
+    play.raf = requestAnimationFrame(step);
+  });
+}
+function sizeCanvas(cv){
+  const dpr = window.devicePixelRatio||1, w = cv.clientWidth || 340, h = Math.max(300, (cv._lanes||5)*42+20);
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.height = h+'px';
+  cv._w = w; cv._h = h; cv._dpr = dpr;
+}
+function drawLanes(cv, tl, lanes, beat, live, meter){
+  const g = cv.getContext('2d'), W = cv._w, H = cv._h;
+  g.setTransform(cv._dpr,0,0,cv._dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const compact = lanes.length > 5, labelW = compact ? 78 : 58, top = 10, laneH = (H-top*2)/lanes.length, nowX = labelW + (W-labelW)*0.2, ppb = Math.max(46, 44/Math.min(...tl.map(n=>n.beats)));
+  lanes.forEach((k,i)=>{
+    const y = top + i*laneH, n = N(k);
+    g.fillStyle = i%2 ? '#f6f2ea' : '#fbf9f5'; g.fillRect(labelW, y, W-labelW, laneH);
+    g.fillStyle = n.dir==='B' ? '#3567b0' : '#c9741f';
+    g.font = '800 20px -apple-system,Segoe UI,sans-serif'; g.textAlign='left'; g.textBaseline='middle';
+    if(compact){ g.fillText(n.hole, 8, y+laneH/2); g.font = '700 12px -apple-system,Segoe UI,sans-serif'; g.fillText(n.dir==='B'?'Blow':'Draw', 36, y+laneH/2); }
+    else { g.fillText(n.hole, 8, y+laneH/2-6); g.font = '700 11px -apple-system,Segoe UI,sans-serif'; g.fillText(n.dir==='B'?'Blow ↑':'Draw ↓', 8, y+laneH/2+12); }
+  });
+  // beat grid (bar lines every 3 beats)
+  for(let b = Math.floor(beat-10); b < beat + (W/ppb); b++){
+    if(b < 0) continue;
+    const x = nowX + (b-beat)*ppb; if(x < labelW) continue;
+    g.strokeStyle = b%meter===0 ? '#dcd3c5' : '#ece6dc'; g.lineWidth = b%meter===0 ? 2 : 1;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, H-top); g.stroke();
+  }
+  g.save(); g.beginPath(); g.rect(labelW, 0, W-labelW, H); g.clip();
+  tl.forEach(n=>{
+    const x = nowX + (n.start-beat)*ppb, w = Math.max(10, n.beats*ppb-5);
+    if(x > W || x+w < labelW) return;
+    const li = lanes.indexOf(n.key), y = top + li*laneH + 6, h = laneH-12;
+    const active = beat >= n.start && beat < n.start+n.beats;
+    g.fillStyle = n.res==='hit' ? '#2e9d57' : n.res==='miss' ? '#e8a3a3' : (n.dir==='B' ? '#3567b0' : '#c9741f');
+    g.globalAlpha = active || n.res ? 1 : 0.85;
+    roundRect(g, x, y, w, h, 9); g.fill();
+    if(active){ g.strokeStyle='#1f2a33'; g.lineWidth=3; roundRect(g, x, y, w, h, 9); g.stroke(); }
+    g.globalAlpha = 1;
+    g.fillStyle = '#fff'; g.font='800 17px -apple-system,Segoe UI,sans-serif'; g.textAlign='left';
+    g.fillText((n.dir==='D'?'-':'')+n.hole, Math.max(x+8, Math.min(labelW+6, x+w-24)), y+h/2+1);
+  });
+  g.restore();
+  // now line
+  g.strokeStyle = '#2a7f7a'; g.lineWidth = 4; g.beginPath(); g.moveTo(nowX, 4); g.lineTo(nowX, H-4); g.stroke();
+  if(live != null){
+    const k = lanes.find(k=>N(k).midi===live);
+    if(k){ const y = top + lanes.indexOf(k)*laneH + laneH/2; g.fillStyle = '#1f2a33'; g.beginPath(); g.arc(nowX, y, 9, 0, Math.PI*2); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(nowX, y, 4, 0, Math.PI*2); g.fill(); }
+  }
+  if(beat < 0 && beat > -4){ g.fillStyle='rgba(31,42,51,.8)'; g.font='800 64px -apple-system,Segoe UI,sans-serif'; g.textAlign='center'; g.fillText(Math.ceil(-beat), (W+labelW)/2+40, H/2); }
+}
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+/* =====================================================================
+   TAB SHEET, TUNER, SETTINGS
+   ===================================================================== */
+function tabLine(seq){ return notesOf(seq).map(n=>n.tab.padEnd(4)).join(''); }
+function nameLine(seq){ return notesOf(seq).map(n=>n.name.replace(/\d/,'').padEnd(4)).join(''); }
+function renderTabSheet(){
+  const block = (title, seq)=>`<h2>${title}</h2><pre class="tab">${tabLine(seq)}\n${nameLine(seq)}</pre><button class="btn secondary" data-l="${title}">▶ Listen</button>`;
+  const parts = [['Phrase 1',P1],['Phrase 2',P2],['Phrase 3',P3],['Phrase 4',P4]];
+  app.innerHTML = `<h1>The full tab</h1>
+    <p class="muted">C diatonic harmonica, first position. A plain number means blow, a minus sign means draw (4 = 4 Blow, -4 = 4 Draw). Only holes 4, 5 and 6 are used, and <b>no bends are needed</b>.</p>
+    <div class="card"><b>Intro</b> = phrases 1, 2, 3, 4<br><b>Between-verse interlude</b> = phrases 1, 2<br><b>Outro</b> = phrases 1 to 4, ending on a long 4 Blow</div>
+    ${parts.map(p=>block(p[0],p[1])).join('')}
+    <h1 style="margin-top:1.4em">Practice songs</h1>
+    ${SONGS.map(x=>block(x.title, x.seq)).join('')}
+    <p class="small muted">This is a simplified, beginner-friendly arrangement of the harmonica theme. The original recording decorates it with chords and bent notes; once you can play this version, those ornaments are a fun next step. Rhythms shown in the app are approximate.</p>
+    <button class="btn primary" id="home">Back to the course</button>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click', ()=>{ const p = parts.find(x=>x[0]===b.dataset.l); if(p) return playSeq(p[1], 60); const sg = SONGS.find(x=>x.title===b.dataset.l); if(sg) playSeq(sg.seq, 60, null, sg.bpm); }));
+  on('home', ()=>go({screen:'home'}));
+}
+function renderTuner(){
+  app.innerHTML = `<h1>Free play & mic check</h1><p class="muted">Play any hole and see what the app hears.</p>${feedbackHTML('anything')}<button class="btn secondary" id="home">Done</button>`;
+  on('home', ()=>go({screen:'settings'}));
+  frameHandler = (r)=>{
+    const j = judge(r, null);
+    if(j.n != null){ j.toT = j.cents; $('fbTarget').textContent = posLabel(j.n); }
+    updateFeedback(j, r, 0);
+    if(j.state==='good') fbStatus('good','♪', midiName(j.n));
+  };
+}
+function renderSettings(){
+  app.innerHTML = `<h1>Settings</h1>
+    <div class="card"><b>Note checking</b><p class="small muted">Currently: ${S.mode==='mic'?'🎤 microphone':S.mode==='tap'?'👆 tap mode':'not chosen yet'}${S.threshold?` · noise threshold ${S.threshold.toFixed(4)}`:''}</p>
+      <button class="btn secondary" id="mic">🎤 Use microphone</button>
+      <button class="btn secondary" id="tap">👆 Use tap mode</button>
+      <button class="btn secondary" id="cal">Recalibrate for this room</button>
+      <button class="btn secondary" id="tun">Free play & mic check</button></div>
+    <div class="card"><b>Progress</b><p class="small muted">${Object.keys(S.done).length} steps done · ${currentStreak()}-day practice streak. Saved on this device only.</p>
+      <button class="btn bad" id="reset">Reset all progress</button></div>
+    <p class="small muted">No account, no server: everything stays in this browser. Microphone audio is analysed live and never recorded.</p>
+    <button class="btn primary" id="home">Back to the course</button>`;
+  const tryMic = async (next)=>{ try{ await startMic(); S.mode='mic'; save(); next(); }catch(e){ S.mode='tap'; save(); modal(`<h2>Microphone unavailable</h2><p>The browser did not allow the microphone${window.isSecureContext?'':' (this page is not on a secure https address)'}. Tap mode is on instead.</p><button class="btn primary" id="mOk">OK</button>`, ()=>on('mOk', ()=>{ closeModal(); render(); })); } };
+  on('mic', ()=>tryMic(()=>{ cleanup(); view={screen:'settings'}; renderCalibration(null, ()=>go({screen:'settings'})); }));
+  on('tap', ()=>{ S.mode='tap'; save(); render(); });
+  on('cal', ()=>tryMic(()=>{ cleanup(); view={screen:'settings'}; renderCalibration(null, ()=>go({screen:'settings'})); }));
+  on('tun', ()=>tryMic(()=>go({screen:'tuner'})));
+  on('home', ()=>go({screen:'home'}));
+  on('reset', ()=>modal(`<h2>Reset everything?</h2><p>This clears your completed steps, streak and calibration on this device.</p><button class="btn bad" id="mYes">Yes, reset</button><button class="btn secondary" id="mNo">Cancel</button>`, ()=>{
+    on('mNo', closeModal);
+    on('mYes', ()=>{ ['done','skipped','best'].forEach(k=>S[k]={}); S.streak=0; S.lastDay=null; S.threshold=null; S.mode=null; save(); go({screen:'home'}); });
+  }));
+}
+
+render();
+</script>
+</body>
+</html>
